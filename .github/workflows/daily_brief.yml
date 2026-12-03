@@ -1,0 +1,51 @@
+name: AI 每日精简情报定时推送
+
+on:
+  schedule:
+    # 每天北京时间 08:30（即 UTC 00:30），错开 aihot.news 08:00 日报生成时间
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "仅运行并打印结果，不推送微信（测试用）"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  send-daily-brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 安装 Python 3.12 与项目依赖
+        run: |
+          uv python install 3.12
+          uv sync --frozen
+
+      - name: 运行 AI 每日精简情报流水线
+        env:
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_TEMPERATURE: ${{ secrets.LLM_TEMPERATURE }}
+          LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS }}
+          LLM_THINKING_MODE: ${{ secrets.LLM_THINKING_MODE }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUS_TOPIC: ${{ secrets.PUSHPLUS_TOPIC }}
+          NOTIFY_CHANNEL: pushplus
+          PROFILE_PROMPT_PATH: config/profile_prompt.md
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            uv run python -m ai_daily_brief.main --dry-run
+          else
+            uv run python -m ai_daily_brief.main
+          fi

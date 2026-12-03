@@ -1,0 +1,25 @@
+[project]
+name = "ai-daily-brief"
+version = "0.1.0"
+description = "个人定制版 AI 每日精简情报：基于 aihot.news 官方 API、大模型激进降噪与 PushPlus 微信定时推送"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+ai-daily-brief = "ai_daily_brief.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_daily_brief"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
