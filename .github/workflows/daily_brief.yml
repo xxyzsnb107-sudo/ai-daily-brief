@@ -2,8 +2,8 @@ name: AI 每日精简情报定时推送
 
 on:
   schedule:
-    # 每天北京时间 08:30（即 UTC 00:30），错开 aihot.news 08:00 日报生成时间
-    - cron: "30 0 * * *"
+    # 每天北京时间 09:07（即 UTC 01:07），既晚于 aihot.news 08:00 出日报，又避开整点/半点队列拥堵
+    - cron: "7 1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

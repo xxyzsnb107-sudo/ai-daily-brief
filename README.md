@@ -1,13 +1,13 @@
 # 个人定制版 AI 每日精简情报（AI Daily Brief）
 
-零服务器运行、强个人画像定制的每日 AI 情报筛选与微信推送工具：每天北京时间 **08:30** 通过 GitHub Actions 自动拉取 `aihot.news` 官方只读接口与综合新闻 RSS 数据，调用 OpenAI 兼容大模型按你的个人背景与目标做激进降噪，并通过 PushPlus 推送到个人微信。
+零服务器运行、强个人画像定制的每日 AI 情报筛选与微信推送工具：每天北京时间 **09:07** 通过 GitHub Actions 自动拉取 `aihot.news` 官方只读接口与综合新闻 RSS 数据，调用 OpenAI 兼容大模型按你的个人背景与目标做激进降噪，并通过 PushPlus 推送到个人微信。
 
 ## 项目结构
 
 ```text
 ai-daily-brief/
 ├── .github/workflows/
-│   └── daily_brief.yml        # GitHub Actions 定时任务（每天北京时间 08:30 + 手动触发）
+│   └── daily_brief.yml        # GitHub Actions 定时任务（每天北京时间 09:07 + 手动触发）
 ├── config/
 │   └── profile_prompt.md      # 你的个人画像、筛选标准、黑名单与输出模板（随时可改）
 ├── src/ai_daily_brief/
