@@ -81,6 +81,30 @@ def test_deduplicate_and_merge_combines_url_and_title_duplicates() -> None:
     assert one.is_x_post is True
 
 
+def test_deduplicate_and_merge_merges_fuzzy_reworded_headlines() -> None:
+    a = CandidateItem(
+        title="摩根大通预计美国人形机器人2030年产量达40万台",
+        original_url="https://news.google.com/rss/articles/a1",
+        origins=["综合新闻·综合财经"],
+        is_macro_news=True,
+    )
+    b = CandidateItem(
+        title="摩根大通：美国人形机器人2030年产量将达40万台，市场近300亿美元",
+        original_url="https://news.google.com/rss/articles/b2",
+        origins=["综合新闻·新赛道与就业趋势"],
+        is_macro_news=True,
+    )
+    c = CandidateItem(
+        title="央行定调完善人工智能企业融资支持体系",
+        original_url="https://news.google.com/rss/articles/c3",
+        origins=["综合新闻·政策与全网大事"],
+        is_macro_news=True,
+    )
+    merged = deduplicate_and_merge([a, b, c])
+    assert len(merged) == 2
+    assert merged[0].origins == ["综合新闻·综合财经", "综合新闻·新赛道与就业趋势"]
+
+
 def test_format_candidate_pool_for_llm_groups_without_duplication() -> None:
     hot = CandidateItem(
         title="热点事件 A",

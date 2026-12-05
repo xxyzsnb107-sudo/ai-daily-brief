@@ -160,6 +160,30 @@ def normalize_title(title: str) -> str:
     return re.sub(r"[^\w\u4e00-\u9fff]+", "", lowered)
 
 
+def _title_bigrams(norm_title: str) -> set[str]:
+    """提取归一化标题的字符 2-gram 集合，用于识别不同媒体换词报道的同一事件。"""
+    if len(norm_title) < 2:
+        return {norm_title} if norm_title else set()
+    return {norm_title[i : i + 2] for i in range(len(norm_title) - 1)}
+
+
+def title_similarity(norm_a: str, norm_b: str) -> float:
+    """计算两条归一化标题的 2-gram Jaccard 相似度（0~1）。"""
+    if not norm_a or not norm_b:
+        return 0.0
+    if norm_a == norm_b:
+        return 1.0
+    # 若短标题完全包含在长标题内且长度足够，视为高度重复
+    shorter, longer = (norm_a, norm_b) if len(norm_a) <= len(norm_b) else (norm_b, norm_a)
+    if len(shorter) >= 8 and shorter in longer:
+        return 1.0
+    bg_a = _title_bigrams(norm_a)
+    bg_b = _title_bigrams(norm_b)
+    if not bg_a or not bg_b:
+        return 0.0
+    return len(bg_a & bg_b) / len(bg_a | bg_b)
+
+
 def is_x_source(original_url: str, source_name: str) -> bool:
     """判断一条动态是否来自 X（原 Twitter）。"""
     if original_url:
@@ -432,9 +456,14 @@ def _parse_hot_topics(payload: dict[str, Any]) -> list[CandidateItem]:
     return parsed
 
 
-def deduplicate_and_merge(items: list[CandidateItem]) -> list[CandidateItem]:
-    """按归一化 URL 与归一化标题双重去重，并合并跨源元信息。"""
+def deduplicate_and_merge(
+    items: list[CandidateItem],
+    *,
+    fuzzy_title_threshold: float = 0.55,
+) -> list[CandidateItem]:
+    """按归一化 URL、精确标题与字符 2-gram 模糊相似度去重，并合并跨源元信息。"""
     merged: list[CandidateItem] = []
+    merged_norm_titles: list[str] = []
     url_index: dict[str, int] = {}
     title_index: dict[str, int] = {}
 
@@ -453,10 +482,16 @@ def deduplicate_and_merge(items: list[CandidateItem]) -> list[CandidateItem]:
                 break
         if matched_idx is None and norm_t and norm_t in title_index:
             matched_idx = title_index[norm_t]
+        if matched_idx is None and len(norm_t) >= 6:
+            for idx, existing_norm_t in enumerate(merged_norm_titles):
+                if title_similarity(norm_t, existing_norm_t) >= fuzzy_title_threshold:
+                    matched_idx = idx
+                    break
 
         if matched_idx is None:
             new_idx = len(merged)
             merged.append(item)
+            merged_norm_titles.append(norm_t)
             if norm_orig:
                 url_index[norm_orig] = new_idx
             if norm_aihot:
