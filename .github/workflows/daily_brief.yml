@@ -2,8 +2,8 @@ name: AI 每日精简情报定时推送
 
 on:
   schedule:
-    # 每天北京时间 09:07（即 UTC 01:07），既晚于 aihot.news 08:00 出日报，又避开整点/半点队列拥堵
-    - cron: "7 1 * * *"
+    # 临时实测用：北京时间 13:47（UTC 05:47）验证 Public 仓库自动触发，验证通过后改回 09:07（7 1 * * *）
+    - cron: "47 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -43,6 +43,7 @@ jobs:
           PUSHPLUS_TOPIC: ${{ secrets.PUSHPLUS_TOPIC }}
           NOTIFY_CHANNEL: pushplus
           PROFILE_PROMPT_PATH: config/profile_prompt.md
+          PROFILE_PROMPT_CONTENT: ${{ secrets.PROFILE_PROMPT_CONTENT }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             uv run python -m ai_daily_brief.main --dry-run

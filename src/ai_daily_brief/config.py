@@ -26,6 +26,7 @@ class Settings:
     pushplus_topic: str = ""
     notify_channel: str = "pushplus"
     profile_prompt_path: Path = Path("config/profile_prompt.md")
+    profile_prompt_content: str = ""
     aihot_timeout_seconds: float = 20.0
 
 
@@ -118,5 +119,6 @@ def load_settings(
         pushplus_topic=pushplus_topic,
         notify_channel=notify_channel,
         profile_prompt_path=profile_prompt_path,
+        profile_prompt_content=os.getenv("PROFILE_PROMPT_CONTENT", "").strip(),
         aihot_timeout_seconds=_parse_float("AIHOT_TIMEOUT_SECONDS", 20.0),
     )

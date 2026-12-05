@@ -73,7 +73,11 @@ def summarize_brief(
     max_retries: int = 2,
 ) -> str:
     """调用 OpenAI 兼容大模型对候选池进行激进降噪、分层与重排。"""
-    system_prompt = load_profile_prompt(settings.profile_prompt_path)
+    system_prompt = (
+        settings.profile_prompt_content
+        if settings.profile_prompt_content
+        else load_profile_prompt(settings.profile_prompt_path)
+    )
     user_prompt = (
         f"今日北京时间日期：{report_date}\n\n"
         "以下是经过去重合并后的今日 AI 资讯候选池（含热点榜、AIHOT 日报、24 小时精选与 X 原帖）。\n"
